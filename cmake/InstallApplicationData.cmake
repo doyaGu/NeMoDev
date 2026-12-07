@@ -1,4 +1,4 @@
-# The SDK installs fonts in Bin/data. Both the development runtime and the
+# Older SDKs install fonts in Bin/data. Both the development runtime and the
 # installed application keep read-only data next to Bin. Run before installing
 # current application data so a reinstall cannot replace it with an older copy.
 set(_installation "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}")
@@ -50,4 +50,18 @@ if(IS_DIRECTORY "${_legacy_data}")
     else()
         file(RENAME "${_legacy_data}" "${_data}")
     endif()
+endif()
+
+# Current VxMath installs these fonts in Fonts and searches there at runtime.
+# Also deploy the editor's copies beside its other read-only application data.
+set(_sdk_fonts "${_installation}/Fonts")
+if(IS_DIRECTORY "${_sdk_fonts}")
+    if(IS_SYMLINK "${_data}" OR IS_SYMLINK "${_data}/fonts")
+        message(FATAL_ERROR "Editor fonts must stay inside the installation: ${_data}/fonts")
+    endif()
+    file(COPY
+        "${_sdk_fonts}/NotoSans-Regular.ttf"
+        "${_sdk_fonts}/NotoSans-Bold.ttf"
+        "${_sdk_fonts}/NotoSansSC-Regular.otf"
+        DESTINATION "${_data}/fonts")
 endif()

@@ -38,6 +38,26 @@ if(EXISTS "${CMAKE_INSTALL_PREFIX}/Bin/data" OR NOT _font STREQUAL "updated font
     message(FATAL_ERROR "Reinstalling data did not preserve the merged resources")
 endif()
 include("${SOURCE_DIRECTORY}/cmake/InstallApplicationData.cmake")
+
+# A current SDK uses root Fonts. Preserve its files and deploy the editor's
+# fonts under its data directory, including when the package is staged.
+set(ENV{DESTDIR} "${_test_directory}/staging")
+set(CMAKE_INSTALL_PREFIX "/opt/nemodev")
+set(_staged "$ENV{DESTDIR}${CMAKE_INSTALL_PREFIX}")
+set(_fonts NotoSans-Regular.ttf NotoSans-Bold.ttf NotoSansSC-Regular.otf)
+file(MAKE_DIRECTORY "${_staged}/Fonts")
+foreach(_name IN LISTS _fonts)
+    file(WRITE "${_staged}/Fonts/${_name}" "SDK font ${_name}")
+endforeach()
+include("${SOURCE_DIRECTORY}/cmake/InstallApplicationData.cmake")
+foreach(_name IN LISTS _fonts)
+    file(READ "${_staged}/Fonts/${_name}" _sdk_font)
+    file(READ "${_staged}/data/fonts/${_name}" _editor_font)
+    if(NOT _sdk_font STREQUAL "SDK font ${_name}" OR NOT _editor_font STREQUAL _sdk_font)
+        message(FATAL_ERROR "Installing editor fonts changed ${_name}")
+    endif()
+endforeach()
+
 cmake_path(IS_PREFIX _binary_directory "${_test_directory}" NORMALIZE _inside)
 if(NOT _inside)
     message(FATAL_ERROR "Application data test directory must stay inside the build directory")
