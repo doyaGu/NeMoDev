@@ -63,5 +63,7 @@ if(IS_DIRECTORY "${_sdk_fonts}")
         "${_sdk_fonts}/NotoSans-Regular.ttf"
         "${_sdk_fonts}/NotoSans-Bold.ttf"
         "${_sdk_fonts}/NotoSansSC-Regular.otf"
+        "${_sdk_fonts}/OFL-NotoSans.txt"
+        "${_sdk_fonts}/OFL.txt"
         DESTINATION "${_data}/fonts")
 endif()
