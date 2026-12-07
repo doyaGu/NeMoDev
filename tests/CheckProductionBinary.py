@@ -55,7 +55,7 @@ def main():
                      "test-player", "test-help", "test-desktop", "test-windows-desktop", "virtoolsdev-ui", "local-samples")
         for path in args.package.rglob("*"):
             # Keep the existing third-party notice; it contains no engine code.
-            if path.name == "ImGuiTestEngine-License.txt" and path.parent.name == "licenses":
+            if path.name == "ImGuiTestEngine-License.txt" and path.parent.name.lower() == "licenses":
                 continue
             if path.name.lower() == "tests" or any(name.lower() in path.name.lower() for name in forbidden):
                 raise RuntimeError(f"Regression material in the package: {path}")
