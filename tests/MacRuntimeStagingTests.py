@@ -34,6 +34,9 @@ def main():
             raise RuntimeError("Repeated staging rewrote the built SDK libraries")
         if (runtime / "Bin/data").exists() or not (runtime / "data/fonts/NotoSans-Regular.ttf").is_file():
             raise RuntimeError("Repeated staging changed the application data layout")
+        bundle_fonts = runtime / "NeMoDev.app/Contents/Resources/Fonts"
+        if not bundle_fonts.is_dir() or not bundle_fonts.samefile(runtime / "data/fonts"):
+            raise RuntimeError("The development bundle does not expose the staged fonts to VxMath")
     print("Repeated macOS runtime staging preserved all library bytes and root data without tool errors")
 
 

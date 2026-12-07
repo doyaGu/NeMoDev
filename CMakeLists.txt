@@ -68,6 +68,8 @@ if(APPLE)
     set(_development_bundle "${PROJECT_BINARY_DIR}/runtime/NeMoDev.app/Contents")
     file(MAKE_DIRECTORY "${_development_bundle}/Resources" "${_runtime_data}")
     file(CREATE_LINK "../../../data" "${_development_bundle}/Resources/data" SYMBOLIC)
+    # VxMath looks for Fonts in the bundle's resource directory.
+    file(CREATE_LINK "data/fonts" "${_development_bundle}/Resources/Fonts" SYMBOLIC)
     configure_file("${CMAKE_CURRENT_SOURCE_DIR}/cmake/DevelopmentBundleInfo.plist.in"
         "${_development_bundle}/Info.plist" @ONLY)
     set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${_development_bundle}/MacOS")
