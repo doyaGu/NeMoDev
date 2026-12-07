@@ -98,7 +98,8 @@ def main():
                     if len(colors) <= 24:
                         raise RuntimeError(f"The editor did not draw its interface: {len(colors)} colors; exit={process.poll()}")
                     maps = Path(f"/proc/{process.pid}/maps").read_text()
-                    for library in ("libCK2.so", "libVxMath.so", "libCK2_3D.so", "libhpdf", "libSDL3"):
+                    # Current NeMo2 packages omit the lib prefix on CK2_3D.
+                    for library in ("libCK2.so", "libVxMath.so", "CK2_3D.so", "libhpdf", "libSDL3"):
                         loaded = [line for line in maps.splitlines() if library in line]
                         if not loaded or any(str(package) not in line for line in loaded):
                             raise RuntimeError(f"{library} was not loaded exclusively from the installed package")
