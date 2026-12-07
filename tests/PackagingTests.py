@@ -89,21 +89,26 @@ class PackageLinks(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             app = Path(directory) / "NeMoDev.app"
             contents = app / "Contents"
-            for name in ("Frameworks/NeMo2Runtime.txt", "PlugIns/RenderEngines/CK2_3D.ini"):
+            metadata = {
+                "Frameworks/NeMo2Runtime.txt": b"Runtime metadata\n",
+                "Frameworks/NeMo2-manifest.json": b'{"runtime": "NeMo2"}\n',
+                "PlugIns/RenderEngines/CK2_3D.ini": b"Render engine configuration\n",
+            }
+            for name, data in metadata.items():
                 path = contents / name
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_bytes(b"Original SDK data\n")
+                path.write_bytes(data)
             library = contents / "Frameworks/libCK2.dylib"
             library.write_bytes(b"Library unchanged")
             move_mac_resources(contents)
             app.rename(Path(directory) / "Moved App.app")
             moved = Path(directory) / "Moved App.app"
             check_symlinks(moved)
-            for name in ("Frameworks/NeMo2Runtime.txt", "PlugIns/RenderEngines/CK2_3D.ini"):
+            for name, data in metadata.items():
                 path = moved / "Contents" / name
                 self.assertTrue(path.is_symlink())
                 self.assertFalse(Path(os.readlink(path)).is_absolute())
-                self.assertEqual(path.read_bytes(), b"Original SDK data\n")
+                self.assertEqual(path.read_bytes(), data)
                 self.assertEqual(path.resolve(), (moved / "Contents/Resources/runtime" / name).resolve())
             self.assertEqual((moved / "Contents/Frameworks/libCK2.dylib").read_bytes(), b"Library unchanged")
 

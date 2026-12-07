@@ -246,7 +246,9 @@ def move_mac_resources(contents):
     # macOS signs code directories as nested code. Keep SDK configuration and
     # runtime metadata in Resources, with internal relative links at the SDK's
     # existing lookup locations; no SDK source changes are required.
-    metadata = [contents / "Frameworks/NeMo2Runtime.txt", *contents.glob("PlugIns/**/*.ini")]
+    metadata = [contents / "Frameworks/NeMo2Runtime.txt",
+                *contents.glob("Frameworks/NeMo2-manifest.json"),
+                *contents.glob("PlugIns/**/*.ini")]
     for path in metadata:
         destination = contents / "Resources/runtime" / path.relative_to(contents)
         destination.parent.mkdir(parents=True, exist_ok=True)
